@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>관리자</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="admin">
+<main>
+<h1>실험 관리자 <button class="btn ghost" id="logout" hidden>로그아웃</button></h1>
+
+<section id="login">
+  <form id="lf">
+    <p><input class="inline" type="password" id="pw" placeholder="관리자 비밀번호" required autocomplete="current-password"></p>
+    <button class="btn">로그인</button><p class="err" id="lerr"></p>
+  </form>
+</section>
+
+<div id="dash" hidden>
+  <section>
+    <h2>실험용 링크</h2>
+    <p class="note">배포한 주소를 기준으로 만들어요. 집단을 미리 정하지 않고 균형 배정하려면 "자동 배정" 링크를 쓰세요.</p>
+    <div class="qrs" id="links"></div>
+  </section>
+
+  <section>
+    <button class="btn" id="reload">새로고침</button>
+    <span class="note" id="meta"></span>
+    <h2>참가자 목록</h2>
+    <div class="tablewrap"><table id="ptable"></table></div>
+  </section>
+
+  <section>
+    <h2>집단별 요약 <small class="note">(완료한 참가자 기준)</small></h2>
+    <div class="tablewrap"><table id="summary"></table></div>
+    <h2>집단 간 차이 (Welch t-검정)</h2>
+    <div id="tests"></div>
+    <p class="note">표본이 작으면 참고용입니다.</p>
+  </section>
+
+  <section>
+    <h2>그래프</h2>
+    <div class="charts">
+      <div><canvas id="c1"></canvas></div>
+      <div><canvas id="c2"></canvas></div>
+      <div><canvas id="c3"></canvas></div>
+      <div><canvas id="c4"></canvas></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>순위표 <small class="note">(관리자 전용)</small></h2>
+    <label><input type="checkbox" id="doneOnly" checked> 완료한 참가자만</label>
+    <div class="tablewrap"><table id="rank"></table></div>
+  </section>
+
+  <section>
+    <h2>내려받기 / 삭제</h2>
+    <button class="btn" id="csvP">참가자 요약 CSV</button>
+    <button class="btn" id="csvL">뽑기 로그 전체 CSV</button>
+    <p>
+      <input class="inline" type="number" id="delNo" placeholder="참가자 번호">
+      <button class="btn ghost" id="delOne">이 번호 데이터 삭제</button>
+      <button class="btn ghost" id="delAll" style="color:#c62828">전체 삭제</button>
+    </p>
+  </section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
