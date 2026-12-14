@@ -54,11 +54,10 @@ function build(events) {
     const tops = pulls.filter((p) => p.grade === 'top');
     const total = pulls.length ? pulls[pulls.length - 1].n : 0;
     const points = pulls.length ? pulls[pulls.length - 1].points : 1000;
-    const pre = last('pre_survey') || {}, mid = last('mid_question') || {}, post = last('post_survey') || {}, fin = last('finish'), quit = last('quit') || {};
+    const mid = last('mid_question') || {}, post = last('post_survey') || {}, fin = last('finish'), quit = last('quit') || {};
     return {
-      no: +no, grp: (reg || es[0]).grp, done: !!fin, total, extra: Math.max(0, total - C.FORCED),
+      no: +no, nick: reg?.payload?.nickname || '', grp: (reg || es[0]).grp, done: !!fin, total, extra: Math.max(0, total - C.FORCED),
       tops: tops.length, firstTop: tops.length ? tops[0].n : null, score: C.score(points, tops.length),
-      exp: pre.experience, paid: pre.paid, impulse: pre.impulse,
       regret40: mid.regret, reason: mid.reason, s50: post.s50, s10: post.s10, want: post.want, regretPost: post.regret, sat: post.satisfaction,
       quit: quit.reason
     };
@@ -70,8 +69,8 @@ const done = (g) => P.filter((p) => p.done && p.grp === g);
 const vals = (g, k) => done(g).map((p) => p[k]).filter((x) => Number.isFinite(x));
 
 function renderAll() {
-  $('#ptable').innerHTML = `<tr><th>번호</th><th>집단</th><th>상태</th><th>총 뽑기</th><th>추가 뽑기</th><th>최종 점수</th></tr>` +
-    P.map((p) => `<tr><td>${p.no}</td><td>${p.grp}</td><td>${p.done ? '완료' : '진행 중'}</td><td>${p.total}</td><td>${p.extra}</td><td>${p.score}</td></tr>`).join('');
+  $('#ptable').innerHTML = `<tr><th>번호</th><th>닉네임</th><th>집단</th><th>상태</th><th>총 뽑기</th><th>추가 뽑기</th><th>최종 점수</th></tr>` +
+    P.map((p) => `<tr><td>${p.no}</td><td>${esc(p.nick)}</td><td>${p.grp}</td><td>${p.done ? '완료' : '진행 중'}</td><td>${p.total}</td><td>${p.extra}</td><td>${p.score}</td></tr>`).join('');
 
   const M = [['총 뽑기', 'total'], ['추가 뽑기', 'extra'], ['최종 점수', 'score'], ['40회 "아깝다"', 'regret40']];
   let h = `<tr><th>지표</th>${['A', 'B'].map((g) => `<th>${g} 평균</th><th>${g} 중앙값</th><th>${g} 최댓값</th>`).join('')}</tr>`;
@@ -102,8 +101,8 @@ function renderAll() {
 function renderRank() {
   let rows = [...P].filter((p) => !$('#doneOnly').checked || p.done).sort((a, b) => b.score - a.score);
   let rank = 0;
-  $('#rank').innerHTML = `<tr><th>순위</th><th>번호</th><th>집단</th><th>점수</th><th>상태</th></tr>` +
-    rows.map((p, i) => { if (i === 0 || p.score !== rows[i - 1].score) rank = i + 1; return `<tr><td>${rank}</td><td>${p.no}</td><td>${p.grp}</td><td>${p.score}</td><td>${p.done ? '완료' : '진행 중'}</td></tr>`; }).join('');
+  $('#rank').innerHTML = `<tr><th>순위</th><th>번호</th><th>닉네임</th><th>집단</th><th>점수</th><th>상태</th></tr>` +
+    rows.map((p, i) => { if (i === 0 || p.score !== rows[i - 1].score) rank = i + 1; return `<tr><td>${rank}</td><td>${p.no}</td><td>${esc(p.nick)}</td><td>${p.grp}</td><td>${p.score}</td><td>${p.done ? '완료' : '진행 중'}</td></tr>`; }).join('');
 }
 $('#doneOnly').onchange = renderRank;
 
@@ -121,7 +120,8 @@ function links() {
 }
 
 // ---------- CSV ----------
-const csvCell = (v) => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+// 엑셀이 수식으로 해석하지 않도록 =,+,-,@ 로 시작하는 글자는 앞에 '를 붙인다
+const csvCell = (v) => { let s = v == null ? '' : String(v); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 function download(name, header, rows) {
   const text = '﻿' + [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
   const a = document.createElement('a');
@@ -129,8 +129,8 @@ function download(name, header, rows) {
   a.download = name; a.click();
 }
 $('#csvP').onclick = () => download('participants.csv',
-  ['번호', '집단', '상태', '총뽑기', '추가뽑기', '최고등급수', '첫최고등급회차', '최종점수', '게임경험', '결제경험', '충동성향', '40회_아깝다', '계속이유', '시나리오50', '시나리오10', '최고등급갈망', '후회', '만족', '종료사유'],
-  P.map((p) => [p.no, p.grp, p.done ? '완료' : '진행 중', p.total, p.extra, p.tops, p.firstTop, p.score, p.exp, p.paid, p.impulse, p.regret40, p.reason, p.s50, p.s10, p.want, p.regretPost, p.sat, p.quit]));
+  ['번호', '닉네임', '집단', '상태', '총뽑기', '추가뽑기', '최고등급수', '첫최고등급회차', '최종점수', '40회_아깝다', '계속이유', '시나리오50', '시나리오10', '최고등급갈망', '후회', '만족', '종료사유'],
+  P.map((p) => [p.no, p.nick, p.grp, p.done ? '완료' : '진행 중', p.total, p.extra, p.tops, p.firstTop, p.score, p.regret40, p.reason, p.s50, p.s10, p.want, p.regretPost, p.sat, p.quit]));
 $('#csvL').onclick = () => download('events.csv',
   ['client_id', 'participant_no', 'grp', 'type', 'client_time', 'created_at', 'payload'],
   EV.map((e) => [e.client_id, e.participant_no, e.grp, e.type, e.client_time, e.created_at, JSON.stringify(e.payload)]));
